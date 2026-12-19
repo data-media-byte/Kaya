@@ -17,9 +17,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v06.87 --repo "$GITHUB_REPOSITORY" --pattern Kaya-V06.87-Web.zip
-          echo 'a4a3b4613d4f9e40b502a1fd2ab72fd21dcf7667d9dff8457afef93e51c8e91f  Kaya-V06.87-Web.zip' | sha256sum -c -
-          unzip -q Kaya-V06.87-Web.zip -d site
+          gh release download v06.88 --repo "$GITHUB_REPOSITORY" --pattern Kaya-V06.88-Web.zip
+          echo 'bd67d5f69b4952eb75427dae733596ecb5263c861bd9368ae3b52dbd656e733a  Kaya-V06.88-Web.zip' | sha256sum -c -
+          unzip -q Kaya-V06.88-Web.zip -d site
           test -d site/parts
           grep -q 'ue-sw-isolation" content="1"' site/index.html
           grep -q 'kaya-room.jpg' site/index.html
