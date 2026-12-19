@@ -17,14 +17,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v06.78.7 --repo "$GITHUB_REPOSITORY" --pattern Kaya-V06.78.7-Web.zip
-          echo '9bd87008d87bb52aa04b06d4659b3e8c4227e44f366c88fd6f125a03b408632e  Kaya-V06.78.7-Web.zip' | sha256sum -c -
-          unzip -q Kaya-V06.78.7-Web.zip -d site
-          cp index.html kaya-room.jpg site/
+          gh release download v06.78.8 --repo "$GITHUB_REPOSITORY" --pattern Kaya-V06.78.8-Web.zip
+          echo 'f00ee51fb56e9aeaa14117f77eb6ce334770f15eb7fc4c2871d651284b83de43  Kaya-V06.78.8-Web.zip' | sha256sum -c -
+          unzip -q Kaya-V06.78.8-Web.zip -d site
+          test -d site/parts
           grep -q 'ue-sw-isolation" content="1"' site/index.html
           grep -q 'kaya-room.jpg' site/index.html
           test -s site/kaya-room.jpg
-          rm site/index.html.br
+          test -s site/sw.js
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
@@ -37,6 +37,7 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
 
 
 
