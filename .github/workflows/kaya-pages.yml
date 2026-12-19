@@ -1,8 +1,6 @@
 name: Play Kaya
 on:
   workflow_dispatch:
-  release:
-    types: [published]
 permissions:
   contents: read
   pages: write
@@ -21,8 +19,12 @@ jobs:
           gh release download v06.78 --repo "$GITHUB_REPOSITORY" --pattern Kaya-V06.78-Web.zip
           echo '36860f2b8a401b1833d1bb9752602a4e6466a949828e5fb7953b3413daac9f93  Kaya-V06.78-Web.zip' | sha256sum -c -
           unzip -q Kaya-V06.78-Web.zip -d site
-          sed -i 's|<head>|<head><meta name="ue-sw-isolation" content="1">|' site/index.html
-          grep -q 'ue-sw-isolation' site/index.html
+          for file in index.html kaya-room.jpg; do
+            gh api -H "Accept: application/vnd.github.raw+json" "repos/$GITHUB_REPOSITORY/contents/$file?ref=$GITHUB_SHA" > "site/$file"
+          done
+          grep -q 'ue-sw-isolation" content="1"' site/index.html
+          grep -q 'kaya-room.jpg' site/index.html
+          test -s site/kaya-room.jpg
           rm site/index.html.br
       - uses: actions/upload-pages-artifact@v4
         with:
