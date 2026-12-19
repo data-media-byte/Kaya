@@ -411,7 +411,39 @@ for (const level of ['log', 'warn', 'error']) {
 <script src="wasm-compat.js"></script>
 <script src="wasm-prewarm.js"></script>
 <script src="wasm-play.js"></script>
-<script src="wasm-loader.js"></script>
+<script>
+// A forced refresh may bypass the Pages isolation worker. Use a new navigation,
+// bounded by a URL flag even if this browser cannot persist session storage.
+(async function startKaya() {
+  const here = new URL(location.href);
+  const retried = here.searchParams.has('kaya-boot');
+  if (retried) {
+    here.searchParams.delete('kaya-boot');
+    if (crossOriginIsolated) history.replaceState(history.state, '', here);
+  }
+  if (!window.crossOriginIsolated && !retried && navigator.serviceWorker &&
+      here.searchParams.get('sw') !== '0' && location.protocol !== 'file:') {
+    try {
+      await window.ueStartGate;
+      const sw = navigator.serviceWorker;
+      const reg = await sw.register('./sw.js?isolate=1');
+      const active = await Promise.race([sw.ready, new Promise(resolve => setTimeout(resolve,7000,null))]);
+      if (active && active.scope === reg.scope && active.active &&
+          new URL(active.active.scriptURL).searchParams.get('isolate') === '1') {
+        here.searchParams.set('kaya-boot','1');
+        try { sessionStorage.setItem('ue.isolation.reload','1'); } catch {}
+        location.replace(here.href);
+        return;
+      }
+    } catch (err) { console.warn('Kaya startup',err); }
+  }
+  const loader = document.createElement('script');
+  loader.src = 'wasm-loader.js';
+  loader.onerror = () => { document.getElementById('progress-text').textContent = 'Unable to load the game. Please refresh.'; };
+  document.head.appendChild(loader);
+})();
+</script>
+
 <script>
 // The page's default hooks: pointer lock for mouse look, taken on a click in the canvas (and within the cover's click in
 // ue-start=click). A game that installs its own Module.ueWebPage ({lock(), wanted}) keeps it.
@@ -503,3 +535,4 @@ for (const level of ['log', 'warn', 'error']) {
 })();
 </script>
 </body></html>
+
